@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Haz que sean Iguales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffebee 0%, #e3f2fd 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #e91e63;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 0px #ffccbc;
+        }
+        
+        .header p {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            color: #f06292;
+        }
+        
+        .level-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .level-btn {
+            padding: 12px 18px;
+            background-color: #ff9800;
+            border: none;
+            border-radius: 25px;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #f57c00;
+            flex: 1;
+            min-width: 110px;
+            max-width: 160px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .level-btn:hover, .level-btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #f57c00;
+        }
+        
+        .level-btn.active {
+            background-color: #e91e63;
+            box-shadow: 0 4px 0 #ad1457;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            min-height: 350px;
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(233, 30, 99, 0.2);
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 5px solid #ffccbc;
+        }
+        
+        @media (min-width: 768px) {
+            .game-container {
+                flex-direction: row;
+                height: 400px;
+            }
+        }
+        
+        .side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            min-height: 200px;
+        }
+        
+        .side-title {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            margin-bottom: 15px;
+            color: #e91e63;
+            text-align: center;
+            background-color: #ffebee;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 3px 0 #f8bbd0;
+        }
+        
+        .collection-area {
+            flex: 1;
+            width: 100%;
+            border: 4px dashed #ffccbc;
+            border-radius: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            gap: 10px;
+            background-color: #fce4ec;
+            min-height: 150px;
+            transition: all 0.3s;
+        }
+        
+        .collection-area.highlight {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .object {
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+            touch-action: none;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+            padding: 5px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .object:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .object.dragging {
+            opacity: 0.8;
+            transform: scale(1.3);
+            z-index: 100;
+        }
+        
+        .object-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffecb3 0%, #ffccbc 100%);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 800px;
+            min-height: 120px;
+            border: 4px solid #ffab91;
+            box-shadow: 0 5px 0 #ff8a65;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+            color: #e91e63;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 0 10px;
+            background-color: #ffebee;
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow: 0 4px 0 #f8bbd0;
+        }
+        
+        .success {
+            color: #4caf50;
+            background-color: #e8f5e9;
+            animation: celebrate 0.5s ease-in-out;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .reset-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #e91e63 0%, #ad1457 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #880e4f;
+            width: 100%;
+            max-width: 220px;
+            font-weight: bold;
+        }
+        
+        .reset-btn:hover, .reset-btn:active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #880e4f;
+        }
+        
+        /* Indicadores de cantidad */
+        .counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #e91e63;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+            font-size: 1.2rem;
+        }
+        
+        /* Instrucciones para móviles */
+        .mobile-instructions {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #f06292;
+            background-color: #ffebee;
+            padding: 8px 15px;
+            border-radius: 15px;
+        }
+        
+        @media (max-width: 767px) {
+            .mobile-instructions {
+                display: block;
+            }
+        }
+        
+        /* Efectos de confeti para celebración */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background-color: #f44336;
+            opacity: 0;
+            animation: confetti-fall 3s ease-in-out forwards;
+            z-index: 1000;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(1000px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Haz que sean Iguales</h1>
+        <p>Arrastra objetos hasta que los dos lados tengan la misma cantidad</p>
+    </div>
+    
+    <div class="level-selector">
+        <button class="level-btn active" data-level="1">Nivel 1 (1-3)</button>
+        <button class="level-btn" data-level="2">Nivel 2 (1-6)</button>
+        <button class="level-btn" data-level="3">Nivel 3 (1-10)</button>
+    </div>
+    
+    <div class="game-container">
+        <div class="side">
+            <div class="side-title">Colección fija</div>
+            <div class="collection-area" id="fixed-collection">
+                <!-- Aquí se generarán los objetos fijos -->
+            </div>
+        </div>
+        
+        <div class="side">
+            <div class="side-title">Tu colección</div>
+            <div class="collection-area" id="player-collection">
+                <!-- Aquí el niño arrastrará los objetos -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="object-bank" id="object-bank">
+        <!-- Aquí estarán los objetos para arrastrar -->
+    </div>
+    
+    <div class="mobile-instructions">
+        👆 Toca y mantén presionado un emoji para arrastrarlo
+    </div>
+    
+    <div class="feedback" id="feedback">
+        ¡Arrastra emojis para que coincidan!
+    </div>
+    
+    <button class="reset-btn" id="reset-btn">🎉 Jugar de nuevo</button>
+    
+    <script>
+        // Variables del juego
+        let currentLevel = 1;
+        let targetCount = 0;
+        let playerCount = 0;
+        let isMobile = false;
+        let draggedElement = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        
+        // Elementos DOM
+        const fixedCollection = document.getElementById('fixed-collection');
+        const playerCollection = document.getElementById('player-collection');
+        const objectBank = document.getElementById('object-bank');
+        const feedback = document.getElementById('feedback');
+        const resetBtn = document.getElementById('reset-btn');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        
+        // Emojis para el juego - más variados y coloridos
+        const emojis = ['🌸', '🐶', '🐱', '🐻', '🦄', '🐸', '🚗', '🏀', '🎈', '⭐', '❤️', '🍎', '🍦', '🎁', '🦋', '🐢', '🐙', '🦁', '🐼', '🐨'];
+        
+        // Detectar si es dispositivo móvil
+        function detectMobile() {
+            return (('ontouchstart' in window) || 
+                    (navigator.maxTouchPoints > 0) || 
+                    (navigator.msMaxTouchPoints > 0));
+        }
+        
+        // Inicializar el juego
+        function initGame() {
+            isMobile = detectMobile();
+            
+            // Limpiar áreas
+            fixedCollection.innerHTML = '';
+            playerCollection.innerHTML = '';
+            objectBank.innerHTML = '';
+            feedback.textContent = '¡Arrastra emojis para que coincidan!';
+            feedback.classList.remove('success');
+            playerCollection.classList.remove('highlight');
+            
+            // Determinar cantidad objetivo según nivel
+            switch(currentLevel) {
+                case 1:
+                    targetCount = Math.floor(Math.random() * 3) + 1; // 1-3
+                    break;
+                case 2:
+                    targetCount = Math.floor(Math.random() * 6) + 1; // 1-6
+                    break;
+                case 3:
+                    targetCount = Math.floor(Math.random() * 10) + 1; // 1-10
+                    break;
+            }
+            
+            playerCount = 0;
+            
+            // Crear objetos fijos
+            for (let i = 0; i < targetCount; i++) {
+                const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const obj = createObject(randomEmoji, false);
+                fixedCollection.appendChild(obj);
+            }
+            
+            // Crear objetos para arrastrar (más que la cantidad objetivo)
+            const objectsToCreate = targetCount + 5;
+            for (let i = 0; i < objectsToCreate; i++) {
+                const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const obj = createObject(randomEmoji, true);
+                objectBank.appendChild(obj);
+            }
+            
+            // Actualizar interfaz
+            updateUI();
+        }
+        
+        // Crear un objeto con los eventos apropiados
+        function createObject(emoji, draggable) {
+            const obj = document.createElement('div');
+            obj.className = 'object';
+            obj.textContent = emoji;
+            obj.setAttribute('data-emoji', emoji);
+            
+            if (draggable) {
+                if (isMobile) {
+                    // Eventos táctiles para móviles
+                    obj.addEventListener('touchstart', handleTouchStart);
+                } else {
+                    // Eventos de arrastre para desktop
+                    obj.draggable = true;
+                    obj.addEventListener('dragstart', handleDragStart);
+                    obj.addEventListener('dragend', handleDragEnd);
+                }
+            }
+            
+            return obj;
+        }
+        
+        // Manejar inicio de arrastre (desktop)
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.getAttribute('data-emoji'));
+            e.target.classList.add('dragging');
+        }
+        
+        // Manejar fin de arrastre (desktop)
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+        
+        // Permitir soltar en el área de destino (desktop)
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+        
+        // Manejar objeto soltado (desktop)
+        function handleDrop(e) {
+            e.preventDefault();
+            const emoji = e.dataTransfer.getData('text/plain');
+            
+            // Crear nuevo objeto en la colección del jugador
+            const obj = createObject(emoji, false);
+            playerCollection.appendChild(obj);
+            
+            // Incrementar contador
+            playerCount++;
+            
+            // Verificar si coinciden
+            checkMatch();
+            
+            // Actualizar interfaz
+            updateUI();
+        }
+        
+        // Manejar inicio de toque (móviles)
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            draggedElement = e.target;
+            
+            // Calcular offset
+            const rect = draggedElement.getBoundingClientRect();
+            dragOffsetX = touch.clientX - rect.left;
+            dragOffsetY = touch.clientY - rect.top;
+            
+            draggedElement.classList.add('dragging');
+            draggedElement.style.position = 'fixed';
+            draggedElement.style.zIndex = '1000';
+            updateElementPosition(touch.clientX, touch.clientY);
+            
+            document.addEventListener('touchmove', handleTouchMove);
+            document.addEventListener('touchend', handleTouchEnd);
+        }
+        
+        // Manejar movimiento de toque (móviles)
+        function handleTouchMove(e) {
+            if (!draggedElement) return;
+            
+            e.preventDefault();
+            const touch = e.touches[0];
+            updateElementPosition(touch.clientX, touch.clientY);
+        }
+        
+        // Manejar fin de toque (móviles)
+        function handleTouchEnd(e) {
+            if (!draggedElement) return;
+            
+            e.preventDefault();
+            
+            // Verificar si se soltó en la zona de destino
+            const playerRect = playerCollection.getBoundingClientRect();
+            const elementRect = draggedElement.getBoundingClientRect();
+            
+            if (
+                elementRect.left < playerRect.right &&
+                elementRect.right > playerRect.left &&
+                elementRect.top < playerRect.bottom &&
+                elementRect.bottom > playerRect.top
+            ) {
+                // Crear nuevo objeto en la colección del jugador
+                const emoji = draggedElement.getAttribute('data-emoji');
+                const newObj = createObject(emoji, false);
+                playerCollection.appendChild(newObj);
+                
+                // Incrementar contador
+                playerCount++;
+                
+                // Verificar si coinciden
+                checkMatch();
+                
+                // Actualizar interfaz
+                updateUI();
+            }
+            
+            // Restaurar elemento arrastrado
+            draggedElement.classList.remove('dragging');
+            draggedElement.style.position = '';
+            draggedElement.style.zIndex = '';
+            draggedElement.style.left = '';
+            draggedElement.style.top = '';
+            
+            draggedElement = null;
+            
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+        }
+        
+        // Actualizar posición del elemento arrastrado (móviles)
+        function updateElementPosition(x, y) {
+            if (!draggedElement) return;
+            
+            draggedElement.style.left = (x - dragOffsetX) + 'px';
+            draggedElement.style.top = (y - dragOffsetY) + 'px';
+        }
+        
+        // Verificar si las colecciones coinciden
+        function checkMatch() {
+            if (playerCount === targetCount) {
+                feedback.textContent = '¡Excelente! ¡Son iguales! 🎉';
+                feedback.classList.add('success');
+                playerCollection.classList.add('highlight');
+                
+                // Efecto de celebración con confeti
+                createConfetti();
+                
+                // Efecto de celebración
+                setTimeout(() => {
+                    playerCollection.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        playerCollection.style.transform = 'scale(1)';
+                    }, 300);
+                }, 200);
+            } else if (playerCount > targetCount) {
+                feedback.textContent = '¡Demasiados objetos! Intenta de nuevo.';
+                feedback.classList.remove('success');
+                playerCollection.classList.remove('highlight');
+            } else {
+                feedback.textContent = `¡Sigue así! Te faltan ${targetCount - playerCount} objetos.`;
+                feedback.classList.remove('success');
+                playerCollection.classList.remove('highlight');
+            }
+        }
+        
+        // Crear efecto de confeti
+        function createConfetti() {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(confetti);
+                
+                // Eliminar confeti después de la animación
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+        
+        // Actualizar la interfaz de usuario
+        function updateUI() {
+            // Actualizar botones de nivel
+            levelButtons.forEach(btn => {
+                if (parseInt(btn.dataset.level) === currentLevel) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Configurar eventos de destino según el dispositivo
+            if (isMobile) {
+                playerCollection.ondragover = null;
+                playerCollection.ondrop = null;
+            } else {
+                playerCollection.addEventListener('dragover', handleDragOver);
+                playerCollection.addEventListener('drop', handleDrop);
+            }
+        }
+        
+        // Cambiar nivel
+        levelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLevel = parseInt(btn.dataset.level);
+                initGame();
+            });
+        });
+        
+        // Reiniciar juego
+        resetBtn.addEventListener('click', initGame);
+        
+        // Inicializar el juego al cargar
+        window.addEventListener('DOMContentLoaded', initGame);
+        
+        // Prevenir el desplazamiento en dispositivos táctiles mientras se arrastra
+        document.addEventListener('touchmove', function(e) {
+            if (draggedElement) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
